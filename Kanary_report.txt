@@ -1,0 +1,312 @@
+ 🔴 Red Canary 2022 Threat Detection Report — CTF Lab Writeup
+
+ 📋 Overview
+
+This writeup covers a blue team lab based on the Red Canary 2022 Threat 
+Detection Report, which analyzed over 30,000 confirmed threats detected 
+across customer environments in 2021. The lab tests your ability to extract 
+threat intelligence from a real-world security report.
+
+Lab Type: Blue Team / Threat Intelligence  
+Difficulty: Beginner–Intermediate  
+Format: 10 Questions | 10 Points Total  
+
+---
+
+ 📖 About the Report
+
+The Red Canary 2022 Threat Detection Report is one of the most comprehensive 
+annual threat intelligence publications in the cybersecurity industry. Key stats:
+
+| Metric | Value |
+|--------|-------|
+| Confirmed Threats Analyzed | 30,000+ |
+| Telemetry Processed Daily | ~1 Petabyte |
+| Investigative Leads | 14 Million |
+| Detection Analytics | ~3,000 |
+| Framework Used | MITRE ATT&CK® |
+
+The report is divided into four main sections:
+- Trends — Emerging attack patterns observed in 2021
+- Threats — Top 10 most prevalent threats ranked by customer impact
+- Techniques — Most common MITRE ATT&CK techniques observed
+- Conclusion — Recommendations and forward-looking guidance
+
+---
+
+ 🌐 Key Trends Covered in the Report
+
+ 1. Ransomware
+Ransomware dominated 2021. Key developments included:
+- Rise of double extortion (encrypt + leak data)
+- Affiliate-based distribution models (RaaS)
+- New families: BlackByte, Grief, Hive, Yanluowang, Vice Society
+- Old families "rebranded": Grief ↔ Doppelpaymer
+
+ 2. Supply Chain Compromises
+Major incidents that shook the industry:
+- SolarWinds — Backdoored Orion IT management updates (Dec 2020 → 2021)
+- Kaseya VSA — REvil ransomware via MSP software (July 2021)
+- NPM Packages — ua-parser-js (8M weekly downloads) compromised
+- Log4j (Log4Shell) — Critical RCE in Java logging library (Dec 2021)
+
+ 3. Vulnerabilities Exploited
+- ProxyLogon — Microsoft Exchange (4 CVEs chained)
+- ProxyShell — Microsoft Exchange (3 CVEs)
+- PrintNightmare — Windows Print Spooler RCE + privilege escalation
+- PetitPotam — NTLM relay attack via EFS
+- ManageEngine — ADSelfService Plus, ServiceDesk Plus, Desktop Central
+- Kaseya VSA — Zero-days leading to REvil deployment
+
+ 4. Other Notable Trends
+| Trend | Summary |
+|-------|---------|
+| Affiliates / RaaS | SaaS-like cybercrime economy |
+| Crypters-as-a-Service | HCrypt, Snip3 lowering barrier to entry |
+| Common Web Shells | China Chopper, Godzilla, Behinder |
+| User-Initiated Access | SEO poisoning, fake software |
+| Malicious macOS Installers | Shlayer, Bundlore, Silver Sparrow |
+| RMM Abuse | ScreenConnect, Atera, AnyDesk abused by ransomware gangs |
+| Linux Coinminers | XMRig dominant payload via Log4j, SSH brute force |
+| RPC Abuse | PetitPotam, PrintNightmare |
+| Defense Testing | 23.4% of all detections were confirmed testing |
+
+---
+
+ 🎯 Top 10 Threats (Ranked by % Customers Affected)
+
+| Rank | Threat | % Customers Affected |
+|------|--------|----------------------|
+| 1 | TA551 | 10.2% |
+| 2 | Mimikatz | 8.8% |
+| 3 | Cobalt Strike | 7.9% |
+| 4 | Qbot | 6.8% |
+| 5 | Impacket | 5.9% |
+| 6 | SocGholish | 5.5% |
+| 7 | Yellow Cockatoo | 5.0% |
+| 8 | Metasploit Framework | 3.9% |
+| 9 | Gootkit | 3.8% |
+| 9 | BloodHound | 3.8% |
+
+---
+
+ 🛠️ Top MITRE ATT&CK Techniques
+
+| Rank | Technique | % Customers Affected |
+|------|-----------|----------------------|
+| 1 | T1059 – Command and Scripting Interpreter | 53.4% |
+| 2 | T1218 – Signed Binary Proxy Execution | 34.8% |
+| 3 | T1047 – Windows Management Instrumentation | 15.4% |
+| 4 | T1003 – Credential Dumping | 18.3% |
+| 5 | T1105 – Ingress Tool Transfer | 20.4% |
+| 6 | T1055 – Process Injection | 21.7% |
+| 7 | T1053 – Scheduled Task/Job | 14.7% |
+| 8 | T1027 – Obfuscated Files or Information | 19.4% |
+| 9 | T1036 – Masquerading | 22.1% |
+| 10 | T1574 – Hijack Execution Flow | 8.4% |
+
+---
+
+ ❓ Lab Questions & Answers
+
+ Q1 — Supply chain attack related to Java logging library (end of 2021)
+Answer: `Log4Shell`
+
+Explanation:  
+Log4j is a widely used Java logging library. In December 2021, a critical remote 
+code execution vulnerability was discovered in it. Because Log4j was embedded 
+in countless third-party applications, the attack surface was massive. Initial 
+exploitation focused on coinminers and botnets, with VMware Horizon servers 
+becoming a prime target shortly after.
+
+---
+
+ Q2 — MITRE Technique ID affecting more than 50% of customers
+Answer: `T1059`
+
+Explanation:  
+T1059 (Command and Scripting Interpreter) affected 53.4% of customers — 
+the only technique to cross the 50% threshold. Its sub-techniques include 
+PowerShell (T1059.001) at 35.0% and Windows Command Shell (T1059.003) 
+at 28.1%, making scripting interpreter abuse the single most common adversary 
+technique observed across the entire dataset.
+
+---
+
+ Q3 — Two vulnerabilities belonging to Exchange Servers
+Answer: `ProxyLogon, ProxyShell`
+
+Explanation:  
+- ProxyLogon (March 2021) — Chain of 4 CVEs enabling RCE on Exchange 
+  servers. Used by HAFNIUM to drop web shells. DearCry ransomware followed.
+- ProxyShell (July 2021) — Chain of 3 CVEs enabling unauthenticated RCE. 
+  Persisted throughout 2021, detected as late as December.
+
+Both vulnerabilities resulted in web shells being dropped on victim Exchange 
+servers as post-exploitation follow-on activity.
+
+---
+
+ Q4 — CVE of the zero day vulnerability in a driver leading to RCE and SYSTEM privileges
+Answer: `CVE-2021-34527`
+
+Explanation:  
+This is PrintNightmare — a vulnerability in the Windows Print Spooler service. 
+It exploited the driver installation feature of the MS-RPRN and MS-PAR protocols 
+to achieve both remote code execution and local privilege escalation. Once 
+exploited, adversaries gained SYSTEM-level privileges — the highest privilege 
+level on a Windows machine. Ransomware groups Vice Society and Magniber 
+were known to exploit it.
+
+---
+
+ Q5 — Two adversary groups that leverage SEO to gain initial access
+Answer: `Yellow Cockatoo, Gootkit`
+
+Explanation:  
+Both threats use SEO poisoning to manipulate search engine results, directing 
+victims to compromised websites that host malicious downloads:
+- Yellow Cockatoo — Victims search for something, get redirected to a site 
+  that downloads a file named after their search query (e.g., `this-is-my-query.exe`)
+- Gootkit — Operators alter search results to surface compromised websites 
+  hosting malicious ZIP archives containing JavaScript loaders
+
+---
+
+ Q6 — Parent process for detecting execution of malicious JS files (not CMD)
+Answer: `wscript.exe`
+
+Explanation:  
+The detection rule for SocGholish and Gootkit JavaScript payloads looks for 
+`wscript.exe` (Windows Script Host) executing `.js` files. The full analytic is:
+```
+process == wscript.exe
+AND command_line_includes (.zip && .js)
+AND has_external_netconn
+```
+`wscript.exe` is the Windows native interpreter for script files and is 
+commonly abused by adversaries to execute malicious JavaScript without 
+triggering obvious PowerShell-based detections.
+
+---
+
+ Q7 — Precursors used by affiliates of Conti ransomware group
+Answer: `Qbot, Bazar, IcedID`
+
+Explanation:  
+According to the affiliate model table in the report, all three malware families 
+were used as initial access precursors that ultimately led to Conti ransomware 
+deployment:
+
+| Precursor Malware | Ransomware Group |
+|-------------------|-----------------|
+| Qbot | Conti |
+| Bazar | Conti |
+| IcedID | Conti |
+
+These affiliates gain a foothold first, then hand off access to the ransomware 
+operators — a "mix and match" model that complicates attribution.
+
+---
+
+ Q8 — Two outdated software mentioned as coinminer targets
+Answer: `JBoss, WebLogic`
+
+Explanation:  
+The report's Linux coinminers section specifically highlights that many 
+coinminer compromises exploited flaws in outdated applications. JBoss and 
+WebLogic (Oracle) were called out as examples of legacy enterprise software 
+that adversaries actively scanned for and exploited to deploy XMRig and similar 
+coinmining payloads. Patch management is cited as the primary defense.
+
+---
+
+ Q9 — Ransomware group that threatened DDoS if ransom wasn't paid
+Answer: `Fancy Lazarus`
+
+Explanation:  
+While most ransomware groups threatened data encryption or leaking stolen 
+data, Fancy Lazarus (no relation to Fancy Bear or Lazarus Group) took a 
+different approach — threatening to conduct Distributed Denial of Service 
+(DDoS) attacks against victims who refused to pay. This represents the 
+"beyond encryption" trend described in the report where adversaries expanded 
+their extortion tactics.
+
+---
+
+ Q10 — Security measure needed for RDP to prevent ransomware attacks
+Answer: `MFA`
+
+Explanation:  
+The report explicitly states that internet-facing RDP connections without 
+Multi-Factor Authentication (MFA) are a common ransomware vector. Enabling 
+MFA for any accounts that can authenticate via RDP is listed as a high-priority 
+defensive measure. Many ransomware intrusions begin with compromised RDP 
+credentials obtained through brute force or credential stuffing attacks.
+
+---
+
+ 🔵 Key Defensive Takeaways
+
+Based on the report, here are the most actionable defenses:
+
+Ransomware Prevention:
+- Enable MFA on all RDP-accessible accounts
+- Monitor for precursor malware (Qbot, Bazar, IcedID, Cobalt Strike)
+- Keep offline backups (but don't rely on them alone — data can still leak)
+- Regularly patch internet-facing applications
+
+Supply Chain Defense:
+- Maintain accurate hardware/software inventory
+- Deploy EDR + network detection tools
+- Assume vendor compromise is possible; focus on detecting post-exploitation
+
+General Detection Priorities:
+- Focus on early-stage behaviors: execution, persistence, privilege escalation
+- Monitor PowerShell, WMI, Rundll32, scheduled tasks
+- Detect dual-use tools (Cobalt Strike, Impacket, BloodHound, Mimikatz)
+- Treat unconfirmed testing activity as malicious until proven otherwise
+
+User-Initiated Threats:
+- Block newly registered / low-reputation domains via web proxy
+- Disable automatic execution of `.js` and `.jse` files
+- Refresh security awareness training regularly
+
+---
+
+ 🧰 Detection Rules Highlighted
+```bash
+ PrintNightmare - Spooler spawning shell
+parent_process == spoolsv.exe AND process == cmd.exe
+
+ ProxyLogon/ProxyShell - Exchange writing web shells
+process == msexchangemailboxreplication.exe AND filemod_extension == .aspx
+
+ SocGholish - JS from ZIP making network connections
+process == wscript.exe AND command_line_includes (.zip && .js) 
+AND has_external_netconn
+
+ Coinminer detection - XMRig command line artifacts
+command_line_includes (stratum || --coin || --donate-level || cryptonight)
+
+ BloodHound execution
+command_line_includes (-collectionMethod || invoke-bloodhound)
+
+ Zloader - Disabling Windows Defender
+process == powershell.exe 
+AND command_line_includes (Add-MpPreference || Set-MpPreference)
+AND command_line_includes (ExclusionExtension || ExclusionPath)
+```
+
+---
+
+ 📚 References
+
+- [Red Canary 2022 Threat Detection Report](https://redcanary.com/threat-detection-report/)
+- [MITRE ATT&CK Framework](https://attack.mitre.org/)
+- [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team)
+
+---
+
+Writeup by: Pratik Shringarpure  
+Lab Platform: Blue Team Labs Online
